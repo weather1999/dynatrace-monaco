@@ -88,7 +88,67 @@ find projects/ -type f | xargs sed -i 's/YOUR_NETWORK_ZONE/us-east/g'
 
 ### Step 4 — Configure notification integrations (optional)
 
-`projects/labs-platform/workflow/problem-notification-workflow.json` sends email (Mailjet), Slack, and ServiceNow alerts. Fill in the corresponding values in `.env` or remove the steps you don't need.
+`projects/labs-platform/workflow/problem-notification-workflow.json` sends email, Slack, and ServiceNow alerts on Davis AI problems. The email step ships pre-wired for **Mailjet** (suitable for trial tenants), but **licensed/production tenants should use the Dynatrace built-in email action** instead — no external API key required.
+
+#### Option A — Mailjet (trial tenants)
+
+Mailjet works on any tenant, including free trials, because it calls Mailjet's API over HTTPS from within the workflow JavaScript step.
+
+1. Sign up at [mailjet.com](https://www.mailjet.com) and verify a sender domain.
+2. Generate an API key pair under **Account → API Keys**.
+3. Fill in `.env`:
+   ```
+   MAILJET_API_KEY=YOUR_MAILJET_API_KEY
+   MAILJET_SECRET_KEY=YOUR_MAILJET_SECRET_KEY
+   ALERT_FROM_EMAIL=alerts@yourdomain.com
+   ALERT_TO_EMAIL=you@yourdomain.com
+   ```
+4. In `problem-notification-workflow.json`, the email step (`send_email_notification`) already uses these values — no JSON change needed beyond the placeholder replacements.
+
+> The workflow uses `btoa(API_KEY:SECRET_KEY)` for Basic auth against `https://api.mailjet.com/v3.1/send`. If you prefer SendGrid or another provider, replace the fetch call in that step accordingly.
+
+---
+
+#### Option B — Dynatrace built-in email (licensed / production tenants)
+
+Licensed Dynatrace tenants have access to the `dynatrace.automations:send-email` built-in action, which routes through Dynatrace's own email infrastructure — no external credentials needed.
+
+**One-time setup in Dynatrace UI:**
+1. Go to **Settings → Integration → Alerting → Email integration**
+2. Configure your SMTP relay or enable the Dynatrace-managed mail service
+3. Add recipient addresses to the allowed list if required by your org's settings
+
+**Replace the Mailjet step in the workflow JSON:**
+
+Open `projects/labs-platform/workflow/problem-notification-workflow.json` and replace the `send_email_notification` action block with:
+
+```json
+{
+  "name": "send_email_notification",
+  "description": "Send email via Dynatrace built-in mail daemon",
+  "action": "dynatrace.automations:send-email",
+  "input": {
+    "to": ["YOUR_ALERT_EMAIL@example.com"],
+    "subject": "[{{ result('extract_problem_details').severity }}] {{ result('extract_problem_details').title }}",
+    "message": "Problem ID: {{ result('extract_problem_details').problemId }}\nImpacted: {{ result('extract_problem_details').entities }}\nSeverity: {{ result('extract_problem_details').severity }}\n\nView: {{ result('extract_problem_details').problemUrl }}",
+    "contentType": "text/plain"
+  },
+  "conditions": {
+    "states": {
+      "extract_problem_details": "OK"
+    },
+    "custom": ""
+  },
+  "position": {
+    "x": 0,
+    "y": 2
+  }
+}
+```
+
+For HTML body, set `"contentType": "text/html"` and pass the full HTML string in `"message"`.
+
+> The `dynatrace.automations:send-email` action requires the `automation:workflows:write` OAuth scope — already included in the scope list above. No additional `.env` keys are needed.
 
 ---
 

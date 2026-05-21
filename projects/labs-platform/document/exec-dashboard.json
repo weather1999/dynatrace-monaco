@@ -1,0 +1,447 @@
+{
+  "version": 18,
+  "variables": [
+    {
+      "key": "SLOTarget",
+      "type": "text",
+      "visible": true,
+      "defaultValue": "99.0"
+    },
+    {
+      "key": "PerfTargetMs",
+      "type": "text",
+      "visible": true,
+      "defaultValue": "2000"
+    }
+  ],
+  "tiles": {
+    "0": {
+      "type": "markdown",
+      "title": "",
+      "content": "## Triumph Bike Marketplace \u2014 Executive Overview\n\n**Environment:** sandbox &nbsp;|&nbsp; **Host Group:** YOUR_HOST_GROUP\n\nUse the **time picker** (top-right) to adjust the analysis window. Set **SLO Target %** and **p95 Target (ms)** using the variable inputs above."
+    },
+    "1": {
+      "type": "markdown",
+      "title": "",
+      "content": "**KEY PERFORMANCE INDICATORS**"
+    },
+    "2": {
+      "type": "data",
+      "title": "Availability",
+      "query": "fetch spans | filter request.is_root_span == true | summarize total = count(), failed = countIf(request.is_failed == true) | fieldsAdd availability = toLong(toDouble(total - failed) * 100.0 / toDouble(total)) | fields availability",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "singleValue",
+      "visualizationSettings": {
+        "thresholds": [
+          {
+            "id": 1,
+            "field": "availability",
+            "title": "",
+            "isEnabled": true,
+            "rules": [
+              {
+                "id": 0,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-ideal-default, #2f6863)"
+                },
+                "comparator": "\u2265",
+                "label": "On Target",
+                "value": 99
+              },
+              {
+                "id": 1,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-warning-default, #eca440)"
+                },
+                "comparator": "\u2265",
+                "label": "At Risk",
+                "value": 95
+              },
+              {
+                "id": 2,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-critical-default, #c4233b)"
+                },
+                "comparator": "<",
+                "label": "Breached",
+                "value": 95
+              }
+            ]
+          }
+        ],
+        "singleValue": {
+          "showLabel": true,
+          "label": "Availability %",
+          "autoscale": true,
+          "alignment": "center",
+          "trend": {
+            "trendType": "auto",
+            "isVisible": false
+          },
+          "colorThresholdTarget": "background",
+          "recordField": "availability"
+        }
+      }
+    },
+    "3": {
+      "type": "data",
+      "title": "p95 Response Time",
+      "query": "timeseries p95 = percentile(dt.service.request.response_time, 95) | fieldsAdd p95_ms = toLong(arrayAvg(p95) / 1000) | fields p95_ms",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "singleValue",
+      "visualizationSettings": {
+        "thresholds": [
+          {
+            "id": 1,
+            "field": "p95_ms",
+            "title": "",
+            "isEnabled": true,
+            "rules": [
+              {
+                "id": 0,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-ideal-default, #2f6863)"
+                },
+                "comparator": "<",
+                "label": "On Target",
+                "value": 2000
+              },
+              {
+                "id": 1,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-warning-default, #eca440)"
+                },
+                "comparator": "<",
+                "label": "Degraded",
+                "value": 5000
+              },
+              {
+                "id": 2,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-critical-default, #c4233b)"
+                },
+                "comparator": "\u2265",
+                "label": "Critical",
+                "value": 5000
+              }
+            ]
+          }
+        ],
+        "singleValue": {
+          "showLabel": true,
+          "label": "p95 (ms)",
+          "autoscale": true,
+          "alignment": "center",
+          "trend": {
+            "trendType": "auto",
+            "isVisible": false
+          },
+          "colorThresholdTarget": "background",
+          "recordField": "p95_ms"
+        }
+      }
+    },
+    "4": {
+      "type": "data",
+      "title": "Total Requests",
+      "query": "timeseries requests = sum(dt.service.request.count) | fieldsAdd total = toLong(arraySum(requests)) | fields total",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "singleValue",
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Requests",
+          "autoscale": true,
+          "alignment": "center",
+          "trend": {
+            "trendType": "auto",
+            "isVisible": false
+          },
+          "colorThresholdTarget": "value",
+          "recordField": "total"
+        }
+      }
+    },
+    "5": {
+      "type": "markdown",
+      "title": "",
+      "content": "**SERVICE TRENDS**"
+    },
+    "6": {
+      "type": "data",
+      "title": "Response Time by Service",
+      "query": "timeseries avg(dt.service.request.response_time), by:{dt.entity.service} | fieldsAdd entityName(dt.entity.service)",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "lineChart",
+      "visualizationSettings": {
+        "lineChart": {
+          "legend": {
+            "position": "bottom"
+          },
+          "yAxes": [
+            {
+              "label": "Response Time (\u00b5s)"
+            }
+          ]
+        }
+      }
+    },
+    "7": {
+      "type": "data",
+      "title": "Failure Rate by Service",
+      "query": "timeseries avg(dt.service.request.failure_rate, default: 0), by:{dt.entity.service}, nonempty: true | fieldsAdd entityName(dt.entity.service)",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "lineChart",
+      "visualizationSettings": {
+        "lineChart": {
+          "legend": {
+            "position": "bottom"
+          },
+          "yAxes": [
+            {
+              "label": "Failure Rate (%)"
+            }
+          ]
+        }
+      }
+    },
+    "8": {
+      "type": "data",
+      "title": "Request Volume by Service",
+      "query": "timeseries sum(dt.service.request.count), by:{dt.entity.service} | fieldsAdd entityName(dt.entity.service)",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "lineChart",
+      "visualizationSettings": {
+        "lineChart": {
+          "legend": {
+            "position": "bottom"
+          },
+          "yAxes": [
+            {
+              "label": "Requests"
+            }
+          ]
+        }
+      }
+    },
+    "9": {
+      "type": "markdown",
+      "title": "",
+      "content": "**SLO COMPLIANCE**"
+    },
+    "10": {
+      "type": "data",
+      "title": "Availability SLO by Service (Target: SLOTarget %)",
+      "query": "fetch spans | filter request.is_root_span == true | summarize total = count(), failed = countIf(request.is_failed == true), by:{dt.entity.service} | fieldsAdd entityName(dt.entity.service) | fieldsAdd availability = toDouble(total - failed) * 100.0 / toDouble(total) | fieldsAdd slo_met = if(availability >= toDouble($SLOTarget), 1, else: 0) | sort availability asc | fields `dt.entity.service.name`, availability, slo_met",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "thresholds": [
+          {
+            "id": 1,
+            "field": "slo_met",
+            "title": "",
+            "isEnabled": true,
+            "rules": [
+              {
+                "id": 0,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-ideal-default, #2f6863)"
+                },
+                "comparator": "=",
+                "label": "Met",
+                "value": 1
+              },
+              {
+                "id": 1,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-critical-default, #c4233b)"
+                },
+                "comparator": "=",
+                "label": "Breached",
+                "value": 0
+              }
+            ]
+          }
+        ],
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false,
+          "hiddenColumns": [
+            [
+              "slo_met"
+            ]
+          ],
+          "colorThresholdTarget": "background",
+          "enableThresholdInRow": true,
+          "selectedColumnForRowThreshold": "slo_met"
+        }
+      }
+    },
+    "11": {
+      "type": "data",
+      "title": "Performance SLO by Service \u2014 p95 vs PerfTargetMs ms",
+      "query": "timeseries p95 = percentile(dt.service.request.response_time, 95), by:{dt.entity.service} | fieldsAdd entityName(dt.entity.service) | fieldsAdd avg_p95_ms = toLong(arrayAvg(p95) / 1000) | fieldsAdd target_ms = toLong($PerfTargetMs) | fieldsAdd slo_met = if(avg_p95_ms < target_ms, 1, else: 0) | sort avg_p95_ms desc | fields `dt.entity.service.name`, avg_p95_ms, target_ms, slo_met",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "thresholds": [
+          {
+            "id": 1,
+            "field": "slo_met",
+            "title": "",
+            "isEnabled": true,
+            "rules": [
+              {
+                "id": 0,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-ideal-default, #2f6863)"
+                },
+                "comparator": "=",
+                "label": "Met",
+                "value": 1
+              },
+              {
+                "id": 1,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-critical-default, #c4233b)"
+                },
+                "comparator": "=",
+                "label": "Breached",
+                "value": 0
+              }
+            ]
+          }
+        ],
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false,
+          "hiddenColumns": [
+            [
+              "slo_met"
+            ]
+          ],
+          "colorThresholdTarget": "background",
+          "enableThresholdInRow": true,
+          "selectedColumnForRowThreshold": "slo_met"
+        }
+      }
+    },
+    "12": {
+      "type": "data",
+      "title": "Top 5 Services by Request Volume",
+      "query": "timeseries totalRequests = sum(dt.service.request.count), by:{dt.entity.service} | fieldsAdd entityName(dt.entity.service) | fields `dt.entity.service.name`, total = arraySum(totalRequests) | sort total desc | limit 5",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false
+        }
+      }
+    }
+  },
+  "layouts": {
+    "0": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 3
+    },
+    "1": {
+      "x": 0,
+      "y": 3,
+      "w": 24,
+      "h": 1
+    },
+    "2": {
+      "x": 0,
+      "y": 4,
+      "w": 8,
+      "h": 5
+    },
+    "3": {
+      "x": 8,
+      "y": 4,
+      "w": 8,
+      "h": 5
+    },
+    "4": {
+      "x": 16,
+      "y": 4,
+      "w": 8,
+      "h": 5
+    },
+    "5": {
+      "x": 0,
+      "y": 9,
+      "w": 24,
+      "h": 1
+    },
+    "6": {
+      "x": 0,
+      "y": 10,
+      "w": 8,
+      "h": 7
+    },
+    "7": {
+      "x": 8,
+      "y": 10,
+      "w": 8,
+      "h": 7
+    },
+    "8": {
+      "x": 16,
+      "y": 10,
+      "w": 8,
+      "h": 7
+    },
+    "9": {
+      "x": 0,
+      "y": 17,
+      "w": 24,
+      "h": 1
+    },
+    "10": {
+      "x": 0,
+      "y": 18,
+      "w": 12,
+      "h": 7
+    },
+    "11": {
+      "x": 12,
+      "y": 18,
+      "w": 12,
+      "h": 7
+    },
+    "12": {
+      "x": 0,
+      "y": 25,
+      "w": 24,
+      "h": 5
+    }
+  },
+  "settings": {
+    "gridLayout": {
+      "mode": "responsive"
+    }
+  }
+}

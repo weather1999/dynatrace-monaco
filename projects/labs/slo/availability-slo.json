@@ -1,0 +1,15 @@
+{
+  "name": "Triumph Bike Marketplace - Availability",
+  "description": "99% availability SLO for the Triumph Bike Marketplace over 7 days",
+  "enabled": true,
+  "metricExpression": "(100)*(builtin:service.requestCount.server:splitBy():sum - builtin:service.errors.server.total:splitBy():sum)/(builtin:service.requestCount.server:splitBy():sum)",
+  "evaluationType": "AGGREGATE",
+  "filter": "type(\"SERVICE\"),tag(\"dt.host_group.id:YOUR_HOST_GROUP\")",
+  "target": 99.0,
+  "warning": 99.5,
+  "timeframe": "-7d",
+  "errorBudgetBurnRate": {
+    "fastBurnThreshold": 10,
+    "burnRateVisualizationEnabled": true
+  }
+}

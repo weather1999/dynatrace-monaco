@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "config-item-title": "Mask Email Addresses",
+  "masking": {
+    "expression": "[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}",
+    "type": "STRING",
+    "replacement": "[EMAIL-REDACTED]"
+  },
+  "matchers": []
+}

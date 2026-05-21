@@ -1,0 +1,11 @@
+{
+  "allowedOutboundConnections": {
+    "enforced": true,
+    "hostList": [
+      "api.mailjet.com",
+      "api.brevo.com",
+      "hooks.slack.com",
+      "YOUR-INSTANCE.service-now.com"
+    ]
+  }
+}

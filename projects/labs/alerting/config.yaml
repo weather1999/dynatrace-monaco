@@ -1,0 +1,54 @@
+configs:
+  - id: bike-marketplace-service-anomaly
+    config:
+      name: "Bike Marketplace Service Anomaly Detection"
+      template: service-anomaly.json
+      skip: false
+    type:
+      settings:
+        schema: builtin:anomaly-detection.services
+        scope: environment
+
+  - id: bike-marketplace-host-anomaly
+    config:
+      name: "Bike Marketplace Host Anomaly Detection"
+      template: host-anomaly.json
+      skip: false
+    type:
+      settings:
+        schema: builtin:anomaly-detection.infrastructure-hosts
+        scope: environment
+
+  - id: bike-marketplace-alerting-profile
+    config:
+      name: "Bike Marketplace Alerts"
+      template: alerting-profile.json
+      skip: true  # /api/config/v1/alertingProfiles returns 404 on this tenant — use workflow instead
+    type:
+      api: alerting-profile
+
+  - id: bike-marketplace-notification-email
+    config:
+      name: "Bike Marketplace - Email Alert"
+      template: notification-email.json
+      skip: true  # /api/config/v1/notifications returns 404 on this tenant — use workflow instead
+    type:
+      api: notification
+
+  - id: bike-marketplace-notification-slack
+    config:
+      name: "Bike Marketplace - Slack Alert"
+      template: notification-slack.json
+      skip: true
+    type:
+      api: notification
+
+  - id: dt-js-runtime-allowlist
+    config:
+      name: "DT JavaScript Runtime Outbound Connections"
+      template: allowlist.json
+      skip: false
+    type:
+      settings:
+        schema: builtin:dt-javascript-runtime.allowed-outbound-connections
+        scope: tenant

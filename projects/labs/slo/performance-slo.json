@@ -1,0 +1,15 @@
+{
+  "name": "Triumph Bike Marketplace - Response Time p95",
+  "description": "p95 response time < 2s SLO for bike marketplace services",
+  "enabled": true,
+  "metricExpression": "100*(builtin:service.response.time.percentile(95):splitBy():avg:lt(2000000))",
+  "evaluationType": "AGGREGATE",
+  "filter": "type(\"SERVICE\"),tag(\"dt.host_group.id:YOUR_HOST_GROUP\")",
+  "target": 95.0,
+  "warning": 97.0,
+  "timeframe": "-7d",
+  "errorBudgetBurnRate": {
+    "fastBurnThreshold": 10,
+    "burnRateVisualizationEnabled": true
+  }
+}

@@ -1,0 +1,27 @@
+configs:
+  - id: env-tag-sandbox
+    config:
+      name: "env"
+      parameters:
+        envValue: "sandbox"
+        hostGroup: "YOUR_HOST_GROUP"
+      template: rules.json
+      skip: true  # builtin:tags.auto-tagging and /api/config/v1/autoTags both 404 on this platform tenant
+    type:
+      settings:
+        schema: builtin:tags.auto-tagging
+        scope: environment
+
+  # To add a new environment, duplicate the block above and change envValue + hostGroup:
+  # - id: env-tag-production
+  #   config:
+  #     name: "env"
+  #     parameters:
+  #       envValue: "production"
+  #       hostGroup: "bike_marketplace_prod"
+  #     template: rules.json
+  #     skip: false
+  #   type:
+  #     settings:
+  #       schema: builtin:tags.auto-tagging
+  #       scope: environment

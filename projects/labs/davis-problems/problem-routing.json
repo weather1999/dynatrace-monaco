@@ -1,0 +1,11 @@
+{
+  "routingEntries": [
+    {
+      "enabled": true,
+      "description": "Route Bike Marketplace problems to custom enrichment pipeline",
+      "pipelineType": "custom",
+      "pipelineId": "{{.pipelineId}}",
+      "matcher": "matchesPhrase(tags, \"env:sandbox\") or matchesPhrase(tags, \"app:app-server\") or matchesPhrase(tags, \"app:inventory-service\") or matchesPhrase(tags, \"app:banking-gateway\")"
+    }
+  ]
+}

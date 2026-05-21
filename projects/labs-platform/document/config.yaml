@@ -1,0 +1,30 @@
+configs:
+  - id: exec-dashboard
+    config:
+      name: "TBM - Executive"
+      template: exec-dashboard.json
+      skip: false
+    type:
+      document:
+        kind: dashboard
+        private: true
+
+  - id: ops-dashboard
+    config:
+      name: "TBM - Operations"
+      template: ops-dashboard.json
+      skip: false
+    type:
+      document:
+        kind: dashboard
+        private: true
+
+  - id: app-dashboard
+    config:
+      name: "TBM - Application"
+      template: app-dashboard.json
+      skip: false
+    type:
+      document:
+        kind: dashboard
+        private: true

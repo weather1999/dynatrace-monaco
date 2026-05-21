@@ -1,0 +1,40 @@
+{
+  "responseTime": {
+    "enabled": true,
+    "detectionMode": "auto",
+    "autoDetection": {
+      "responseTimeAll": {
+        "degradationMilliseconds": 100,
+        "degradationPercent": 50
+      },
+      "responseTimeSlowest": {
+        "slowestDegradationMilliseconds": 1000,
+        "slowestDegradationPercent": 100
+      },
+      "overAlertingProtection": {
+        "requestsPerMinute": 10,
+        "minutesAbnormalState": 5
+      }
+    }
+  },
+  "failureRate": {
+    "enabled": true,
+    "detectionMode": "auto",
+    "autoDetection": {
+      "absoluteIncrease": 0,
+      "relativeIncrease": 50,
+      "overAlertingProtection": {
+        "requestsPerMinute": 10,
+        "minutesAbnormalState": 5
+      }
+    }
+  },
+  "loadDrops": {
+    "enabled": true,
+    "loadDropPercent": 50.0,
+    "minutesAbnormalState": 5
+  },
+  "loadSpikes": {
+    "enabled": false
+  }
+}

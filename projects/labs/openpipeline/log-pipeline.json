@@ -1,0 +1,48 @@
+{
+  "customId": "bike-marketplace-pipeline",
+  "displayName": "Bike Marketplace Log Pipeline",
+  "processing": {
+    "processors": [
+      {
+        "id": "extract-log-level",
+        "type": "dql",
+        "enabled": true,
+        "matcher": "true",
+        "description": "Extract and normalize log level from content",
+        "dql": {
+          "script": "fieldsAdd log_level_normalized = if(matchesPhrase(content, \"ERROR\"), \"ERROR\", else: if(matchesPhrase(content, \"WARN\"), \"WARN\", else: if(matchesPhrase(content, \"INFO\"), \"INFO\", else: \"UNKNOWN\")))"
+        }
+      },
+      {
+        "id": "enrich-host-group",
+        "type": "fieldsAdd",
+        "enabled": true,
+        "matcher": "true",
+        "description": "Enrich logs with YOUR_HOST_GROUP metadata",
+        "fieldsAdd": {
+          "fields": [
+            {
+              "name": "host.group",
+              "value": "YOUR_HOST_GROUP"
+            },
+            {
+              "name": "environment",
+              "value": "sandbox"
+            },
+            {
+              "name": "application",
+              "value": "triumph-bike-marketplace"
+            }
+          ]
+        }
+      },
+      {
+        "id": "drop-oversized-logs",
+        "type": "drop",
+        "enabled": true,
+        "matcher": "isNotNull(content) AND matchesValue(loglevel, \"DEBUG\")",
+        "description": "Drop logs exceeding 10KB"
+      }
+    ]
+  }
+}

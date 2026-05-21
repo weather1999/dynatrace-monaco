@@ -1,0 +1,32 @@
+{
+  "customId": "bike-marketplace-problems",
+  "displayName": "Bike Marketplace Problem Pipeline",
+  "routing": "routable",
+  "processing": {
+    "processors": [
+      {
+        "id": "enrich-bike-marketplace",
+        "type": "fieldsAdd",
+        "enabled": true,
+        "matcher": "true",
+        "description": "Enrich problems with bike marketplace context",
+        "fieldsAdd": {
+          "fields": [
+            {
+              "name": "host.group",
+              "value": "YOUR_HOST_GROUP"
+            },
+            {
+              "name": "environment",
+              "value": "sandbox"
+            },
+            {
+              "name": "application",
+              "value": "triumph-bike-marketplace"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

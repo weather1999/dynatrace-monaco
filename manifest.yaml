@@ -1,0 +1,34 @@
+manifestVersion: 1.0
+
+projects:
+  - name: labs
+    path: projects/labs
+
+  - name: labs-platform
+    path: projects/labs-platform
+
+environmentGroups:
+  - name: classic
+    environments:
+      - name: my-sandbox
+        url:
+          type: environment
+          value: DT_CLASSIC_URL
+        auth:
+          token:
+            name: DT_API_TOKEN
+
+  - name: platform
+    environments:
+      - name: my-sandbox-platform
+        url:
+          type: environment
+          value: DT_PLATFORM_URL
+        auth:
+          oAuth:
+            clientId:
+              name: DT_CLIENT_ID
+            clientSecret:
+              name: DT_CLIENT_SECRET
+            tokenEndpoint:
+              value: "https://sso.dynatrace.com/sso/oauth2/token"

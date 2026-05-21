@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "config-item-title": "Mask Phone Numbers",
+  "masking": {
+    "expression": "\\b\\d{10}\\b|\\+\\d{1,3}\\s\\d{10}",
+    "type": "STRING",
+    "replacement": "[PHONE-REDACTED]"
+  },
+  "matchers": []
+}

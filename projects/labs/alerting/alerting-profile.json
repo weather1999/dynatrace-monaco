@@ -1,0 +1,46 @@
+{
+  "name": "Bike Marketplace Alerts",
+  "managementZone": null,
+  "rules": [
+    {
+      "severityLevel": "AVAILABILITY",
+      "tagFilter": {
+        "includeMode": "INCLUDE_ANY",
+        "tagFilters": [
+          {"context": "CONTEXTLESS", "key": "env", "value": "sandbox"}
+        ]
+      },
+      "delayInMinutes": 5
+    },
+    {
+      "severityLevel": "ERROR",
+      "tagFilter": {
+        "includeMode": "INCLUDE_ANY",
+        "tagFilters": [
+          {"context": "CONTEXTLESS", "key": "env", "value": "sandbox"}
+        ]
+      },
+      "delayInMinutes": 5
+    },
+    {
+      "severityLevel": "SLOWDOWN",
+      "tagFilter": {
+        "includeMode": "INCLUDE_ANY",
+        "tagFilters": [
+          {"context": "CONTEXTLESS", "key": "env", "value": "sandbox"}
+        ]
+      },
+      "delayInMinutes": 5
+    },
+    {
+      "severityLevel": "RESOURCE_CONTENTION",
+      "tagFilter": {
+        "includeMode": "INCLUDE_ANY",
+        "tagFilters": [
+          {"context": "CONTEXTLESS", "key": "env", "value": "sandbox"}
+        ]
+      },
+      "delayInMinutes": 5
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "name": "Triumph Bike Marketplace - Purchase Journey",
+  "frequencyMin": 5,
+  "enabled": true,
+  "type": "HTTP",
+  "script": {
+    "version": "1.0",
+    "requests": [
+      {
+        "url": "http://YOUR_APP_SERVER_IP:5003/",
+        "method": "GET",
+        "description": "Step 1: Load Login Page",
+        "requestBody": "",
+        "encodedBody": false,
+        "headers": [],
+        "validation": {
+          "rulesChaining": "allMustPass",
+          "rules": [
+            {
+              "value": "200",
+              "passIfFound": true,
+              "type": "httpStatusesList"
+            },
+            {
+              "value": "Triumph Digital Storefront",
+              "passIfFound": true,
+              "type": "patternConstraint"
+            }
+          ]
+        },
+        "configuration": {
+          "acceptAnyCertificate": true,
+          "followRedirects": true,
+          "shouldNotPersistSensitiveData": false
+        }
+      },
+      {
+        "url": "http://YOUR_APP_SERVER_IP:5003/login",
+        "method": "POST",
+        "description": "Step 2: Authenticate \u2014 POST credentials, validate 302 redirect to /browse",
+        "requestBody": "username=synthetic.monitor&password=triumph123",
+        "encodedBody": false,
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "validation": {
+          "rulesChaining": "allMustPass",
+          "rules": [
+            {
+              "value": "302",
+              "passIfFound": true,
+              "type": "httpStatusesList"
+            }
+          ]
+        },
+        "configuration": {
+          "acceptAnyCertificate": true,
+          "followRedirects": false,
+          "shouldNotPersistSensitiveData": false
+        }
+      },
+      {
+        "url": "http://YOUR_APP_SERVER_IP:5003/browse?cc=400",
+        "method": "GET",
+        "description": "Step 3: Browse 400cc Inventory \u2014 App Server calls Inventory Service",
+        "requestBody": "",
+        "encodedBody": false,
+        "headers": [],
+        "validation": {
+          "rulesChaining": "allMustPass",
+          "rules": [
+            {
+              "value": "200",
+              "passIfFound": true,
+              "type": "httpStatusesList"
+            },
+            {
+              "value": "Inventory",
+              "passIfFound": true,
+              "type": "patternConstraint"
+            }
+          ]
+        },
+        "configuration": {
+          "acceptAnyCertificate": true,
+          "followRedirects": true,
+          "shouldNotPersistSensitiveData": false
+        }
+      },
+      {
+        "url": "http://YOUR_INVENTORY_SERVER_IP:5005/api/inventory/400",
+        "method": "GET",
+        "description": "Step 4: Inventory API Health \u2014 direct probe, validate JSON payload returned",
+        "requestBody": "",
+        "encodedBody": false,
+        "headers": [],
+        "validation": {
+          "rulesChaining": "allMustPass",
+          "rules": [
+            {
+              "value": "200",
+              "passIfFound": true,
+              "type": "httpStatusesList"
+            },
+            {
+              "value": "model",
+              "passIfFound": true,
+              "type": "patternConstraint"
+            }
+          ]
+        },
+        "configuration": {
+          "acceptAnyCertificate": true,
+          "followRedirects": true,
+          "shouldNotPersistSensitiveData": false
+        }
+      },
+      {
+        "url": "http://YOUR_BANK_SERVER_IP:5002/api/pay",
+        "method": "POST",
+        "description": "Step 5: Bank Payment API \u2014 validate Triumph Finance authorises the charge",
+        "requestBody": "{\"card_number\":\"4111111111111111\"}",
+        "encodedBody": false,
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "validation": {
+          "rulesChaining": "allMustPass",
+          "rules": [
+            {
+              "value": "200",
+              "passIfFound": true,
+              "type": "httpStatusesList"
+            },
+            {
+              "value": "\"status\": \"success\"",
+              "passIfFound": true,
+              "type": "patternConstraint"
+            },
+            {
+              "value": "Triumph Finance",
+              "passIfFound": true,
+              "type": "patternConstraint"
+            }
+          ]
+        },
+        "configuration": {
+          "acceptAnyCertificate": true,
+          "followRedirects": false,
+          "shouldNotPersistSensitiveData": false
+        }
+      }
+    ]
+  },
+  "locations": [
+    "{{ .locationId }}"
+  ],
+  "anomalyDetection": {
+    "outageHandling": {
+      "globalOutage": true,
+      "globalOutagePolicy": {
+        "consecutiveRuns": 2
+      },
+      "localOutage": false
+    },
+    "loadingTimeThresholds": {
+      "enabled": true,
+      "thresholds": [
+        {
+          "type": "TOTAL",
+          "valueMs": 10000
+        }
+      ]
+    }
+  },
+  "tags": [
+    "bike_marketplace",
+    "purchase-journey",
+    "synthetic"
+  ],
+  "manuallyAssignedApps": []
+}

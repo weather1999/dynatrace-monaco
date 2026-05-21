@@ -1,0 +1,11 @@
+configs:
+  - id: bike-marketplace-purchase-journey
+    config:
+      name: "Triumph Bike Marketplace - Purchase Journey"
+      parameters:
+        # Requires a dedicated Synthetic ActiveGate. Set to the private location ID once provisioned.
+        locationId: "SYNTHETIC_LOCATION-4D6C238D843B51B4"
+      template: purchase-journey.json
+      skip: false
+    type:
+      api: synthetic-monitor

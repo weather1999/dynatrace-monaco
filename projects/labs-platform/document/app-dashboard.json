@@ -1,0 +1,390 @@
+{
+  "version": 18,
+  "variables": [
+    {
+      "key": "LatencyWarnMs",
+      "type": "text",
+      "visible": true,
+      "defaultValue": "1000"
+    },
+    {
+      "key": "LatencyCritMs",
+      "type": "text",
+      "visible": true,
+      "defaultValue": "3000"
+    },
+    {
+      "key": "ErrRateWarnPct",
+      "type": "text",
+      "visible": true,
+      "defaultValue": "1"
+    },
+    {
+      "key": "ErrRateCritPct",
+      "type": "text",
+      "visible": true,
+      "defaultValue": "5"
+    }
+  ],
+  "tiles": {
+    "0": {
+      "type": "markdown",
+      "title": "",
+      "content": "## Triumph Bike Marketplace \u2014 Application Dashboard\n\n**Environment:** sandbox &nbsp;|&nbsp; **Host Group:** YOUR_HOST_GROUP\n\nUse the **time picker** (top-right) to adjust the analysis window. Set latency and error thresholds using the variable inputs above."
+    },
+    "1": {
+      "type": "markdown",
+      "title": "",
+      "content": "**LATENCY**"
+    },
+    "2": {
+      "type": "data",
+      "title": "p50 vs p95 Response Time by Service",
+      "query": "timeseries p50 = percentile(dt.service.request.response_time, 50), p95 = percentile(dt.service.request.response_time, 95), by:{dt.entity.service} | fieldsAdd entityName(dt.entity.service)",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "lineChart",
+      "visualizationSettings": {
+        "lineChart": {
+          "legend": {
+            "position": "bottom"
+          },
+          "yAxes": [
+            {
+              "label": "Response Time (\u00b5s)"
+            }
+          ]
+        }
+      }
+    },
+    "3": {
+      "type": "data",
+      "title": "Downstream Call Latency by Service",
+      "query": "fetch spans | filter request.is_root_span == false | makeTimeseries avg_latency = avg(duration), by:{dt.entity.service} | fieldsAdd entityName(dt.entity.service)",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "lineChart",
+      "visualizationSettings": {
+        "lineChart": {
+          "legend": {
+            "position": "bottom"
+          },
+          "yAxes": [
+            {
+              "label": "Latency (\u00b5s)"
+            }
+          ]
+        }
+      }
+    },
+    "4": {
+      "type": "data",
+      "title": "Latency Status by Service \u2014 p95 vs Thresholds",
+      "query": "timeseries p95 = percentile(dt.service.request.response_time, 95), by:{dt.entity.service} | fieldsAdd entityName(dt.entity.service) | fieldsAdd avg_p95_ms = toLong(arrayAvg(p95) / 1000) | fieldsAdd lat_status = if(avg_p95_ms >= toLong($LatencyCritMs), 2, else: if(avg_p95_ms >= toLong($LatencyWarnMs), 1, else: 0)) | sort avg_p95_ms desc | fields `dt.entity.service.name`, avg_p95_ms, lat_status",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "thresholds": [
+          {
+            "id": 1,
+            "field": "lat_status",
+            "title": "",
+            "isEnabled": true,
+            "rules": [
+              {
+                "id": 0,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-ideal-default, #2f6863)"
+                },
+                "comparator": "=",
+                "label": "OK",
+                "value": 0
+              },
+              {
+                "id": 1,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-warning-default, #eca440)"
+                },
+                "comparator": "=",
+                "label": "Warning",
+                "value": 1
+              },
+              {
+                "id": 2,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-critical-default, #c4233b)"
+                },
+                "comparator": "=",
+                "label": "Critical",
+                "value": 2
+              }
+            ]
+          }
+        ],
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false,
+          "hiddenColumns": [
+            [
+              "lat_status"
+            ]
+          ],
+          "colorThresholdTarget": "background",
+          "enableThresholdInRow": true,
+          "selectedColumnForRowThreshold": "lat_status"
+        }
+      }
+    },
+    "5": {
+      "type": "markdown",
+      "title": "",
+      "content": "**ERRORS**"
+    },
+    "6": {
+      "type": "data",
+      "title": "Request Failure Rate by Service",
+      "query": "timeseries avg(dt.service.request.failure_rate, default: 0), by:{dt.entity.service}, nonempty: true | fieldsAdd entityName(dt.entity.service)",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "lineChart",
+      "visualizationSettings": {
+        "lineChart": {
+          "legend": {
+            "position": "bottom"
+          },
+          "yAxes": [
+            {
+              "label": "Failure Rate (%)"
+            }
+          ]
+        }
+      }
+    },
+    "7": {
+      "type": "data",
+      "title": "Top Failing Endpoints",
+      "query": "fetch spans | filter request.is_root_span == true AND request.is_failed == true | summarize error_count = count(), by:{dt.entity.service, endpoint.name} | fieldsAdd entityName(dt.entity.service) | sort error_count desc | limit 20 | fields `dt.entity.service.name`, endpoint.name, error_count",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false
+        }
+      }
+    },
+    "8": {
+      "type": "data",
+      "title": "Error Rate Status by Service",
+      "query": "timeseries err = avg(dt.service.request.failure_rate, default: 0), by:{dt.entity.service}, nonempty: true | fieldsAdd entityName(dt.entity.service) | fieldsAdd avg_err = toDouble(arrayAvg(err)) | fieldsAdd err_status = if(avg_err >= toDouble($ErrRateCritPct), 2, else: if(avg_err >= toDouble($ErrRateWarnPct), 1, else: 0)) | sort avg_err desc | fields `dt.entity.service.name`, avg_err, err_status",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "thresholds": [
+          {
+            "id": 1,
+            "field": "err_status",
+            "title": "",
+            "isEnabled": true,
+            "rules": [
+              {
+                "id": 0,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-ideal-default, #2f6863)"
+                },
+                "comparator": "=",
+                "label": "OK",
+                "value": 0
+              },
+              {
+                "id": 1,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-warning-default, #eca440)"
+                },
+                "comparator": "=",
+                "label": "Warning",
+                "value": 1
+              },
+              {
+                "id": 2,
+                "color": {
+                  "Default": "var(--dt-colors-charts-status-critical-default, #c4233b)"
+                },
+                "comparator": "=",
+                "label": "Critical",
+                "value": 2
+              }
+            ]
+          }
+        ],
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false,
+          "hiddenColumns": [
+            [
+              "err_status"
+            ]
+          ],
+          "colorThresholdTarget": "background",
+          "enableThresholdInRow": true,
+          "selectedColumnForRowThreshold": "err_status"
+        }
+      }
+    },
+    "9": {
+      "type": "markdown",
+      "title": "",
+      "content": "**TRACES**"
+    },
+    "10": {
+      "type": "data",
+      "title": "Recent Failed Traces",
+      "query": "fetch spans | filter request.is_root_span == true AND request.is_failed == true | fieldsAdd entityName(dt.entity.service) | sort start_time desc | limit 50 | fields start_time, `dt.entity.service.name`, endpoint.name, duration, http.response.status_code, trace.id",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false
+        }
+      }
+    },
+    "11": {
+      "type": "data",
+      "title": "Slowest Traces \u2014 p99",
+      "query": "fetch spans | filter request.is_root_span == true | fieldsAdd entityName(dt.entity.service) | sort duration desc | limit 50 | fields start_time, `dt.entity.service.name`, endpoint.name, duration, http.response.status_code, trace.id",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false
+        }
+      }
+    },
+    "12": {
+      "type": "markdown",
+      "title": "",
+      "content": "**SERVICE INVENTORY**"
+    },
+    "13": {
+      "type": "data",
+      "title": "Discovered Services \u2014 YOUR_HOST_GROUP",
+      "query": "fetch dt.entity.service | expand tags | filter contains(tags, \"dt.host_group.id:YOUR_HOST_GROUP\") | fields entity.name, id, tags",
+      "queryConfig": {
+        "additionalFilters": {}
+      },
+      "visualization": "table",
+      "visualizationSettings": {
+        "table": {
+          "rowDensity": "condensed",
+          "enableSparklines": false
+        }
+      }
+    }
+  },
+  "layouts": {
+    "0": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 3
+    },
+    "1": {
+      "x": 0,
+      "y": 3,
+      "w": 24,
+      "h": 1
+    },
+    "2": {
+      "x": 0,
+      "y": 4,
+      "w": 16,
+      "h": 7
+    },
+    "3": {
+      "x": 16,
+      "y": 4,
+      "w": 8,
+      "h": 7
+    },
+    "4": {
+      "x": 0,
+      "y": 11,
+      "w": 24,
+      "h": 6
+    },
+    "5": {
+      "x": 0,
+      "y": 17,
+      "w": 24,
+      "h": 1
+    },
+    "6": {
+      "x": 0,
+      "y": 18,
+      "w": 8,
+      "h": 7
+    },
+    "7": {
+      "x": 8,
+      "y": 18,
+      "w": 8,
+      "h": 7
+    },
+    "8": {
+      "x": 16,
+      "y": 18,
+      "w": 8,
+      "h": 7
+    },
+    "9": {
+      "x": 0,
+      "y": 25,
+      "w": 24,
+      "h": 1
+    },
+    "10": {
+      "x": 0,
+      "y": 26,
+      "w": 12,
+      "h": 7
+    },
+    "11": {
+      "x": 12,
+      "y": 26,
+      "w": 12,
+      "h": 7
+    },
+    "12": {
+      "x": 0,
+      "y": 33,
+      "w": 24,
+      "h": 1
+    },
+    "13": {
+      "x": 0,
+      "y": 34,
+      "w": 24,
+      "h": 6
+    }
+  },
+  "settings": {
+    "gridLayout": {
+      "mode": "responsive"
+    }
+  }
+}

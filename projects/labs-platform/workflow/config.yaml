@@ -1,0 +1,18 @@
+configs:
+  - id: bike-marketplace-deploy-workflow
+    config:
+      name: "Bike Marketplace Deployment Automation"
+      template: deploy-workflow.json
+      skip: false
+    type:
+      automation:
+        resource: workflow
+
+  - id: bike-marketplace-problem-notification
+    config:
+      name: "Bike Marketplace Problem Notification"
+      template: problem-notification-workflow.json
+      skip: false
+    type:
+      automation:
+        resource: workflow

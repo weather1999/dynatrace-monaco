@@ -1,0 +1,30 @@
+configs:
+  - id: bike-marketplace-logs-pipeline
+    config:
+      name: "Bike Marketplace Log Pipeline"
+      template: log-pipeline.json
+      skip: false
+    type:
+      settings:
+        schema: builtin:openpipeline.logs.pipelines
+        scope: environment
+
+  - id: bike-marketplace-pii-email
+    config:
+      name: "PII Masking - Email"
+      template: pii-mask-email.json
+      skip: false
+    type:
+      settings:
+        schema: builtin:logmonitoring.sensitive-data-masking-settings
+        scope: environment
+
+  - id: bike-marketplace-pii-phone
+    config:
+      name: "PII Masking - Phone"
+      template: pii-mask-phone.json
+      skip: false
+    type:
+      settings:
+        schema: builtin:logmonitoring.sensitive-data-masking-settings
+        scope: environment

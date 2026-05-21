@@ -1,0 +1,26 @@
+configs:
+  - id: bike-marketplace-problem-pipeline
+    config:
+      name: "Bike Marketplace Problem Pipeline"
+      template: problem-pipeline.json
+      skip: false
+    type:
+      settings:
+        schema: builtin:openpipeline.davis.problems.pipelines
+        scope: environment
+
+  - id: bike-marketplace-problem-routing
+    config:
+      name: "Bike Marketplace Problem Routing"
+      template: problem-routing.json
+      skip: false
+      parameters:
+        # objectId of bike-marketplace-problem-pipeline on the target tenant.
+        # Fetch with: curl -s -H "Authorization: Api-Token $DT_API_TOKEN" \
+        #   "$DT_URL/api/v2/settings/objects?schemaIds=builtin:openpipeline.davis.problems.pipelines&scopes=environment" \
+        #   | python3 -c "import json,sys; [print(i['objectId']) for i in json.load(sys.stdin)['items']]"
+        pipelineId: "vu9U3hXa3q0AAAABAC1idWlsdGluOm9wZW5waXBlbGluZS5kYXZpcy5wcm9ibGVtcy5waXBlbGluZXMABnRlbmFudAAGdGVuYW50ACQ2ZTgxY2YxOS1iOWQyLTM0OTItOTM4MS0xYzEyYzNhZWRmYjK-71TeFdrerQ"
+    type:
+      settings:
+        schema: builtin:openpipeline.davis.problems.routing
+        scope: environment

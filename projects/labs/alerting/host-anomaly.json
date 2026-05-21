@@ -1,0 +1,46 @@
+{
+  "host": {
+    "connectionLostDetection": {
+      "enabled": true,
+      "onGracefulShutdowns": "ALERT_ON_GRACEFUL_SHUTDOWN"
+    },
+    "highCpuSaturationDetection": {
+      "enabled": true,
+      "detectionMode": "auto"
+    },
+    "highMemoryDetection": {
+      "enabled": true,
+      "detectionMode": "auto"
+    },
+    "highSystemLoadDetection": {
+      "enabled": false
+    },
+    "outOfMemoryDetection": {
+      "enabled": true,
+      "detectionMode": "auto"
+    },
+    "outOfThreadsDetection": {
+      "enabled": true,
+      "detectionMode": "auto"
+    }
+  },
+  "network": {
+    "networkDroppedPacketsDetection": {
+      "enabled": true,
+      "detectionMode": "auto"
+    },
+    "networkErrorsDetection": {
+      "enabled": true,
+      "detectionMode": "auto"
+    },
+    "highNetworkDetection": {
+      "enabled": false
+    },
+    "networkTcpProblemsDetection": {
+      "enabled": false
+    },
+    "networkHighRetransmissionDetection": {
+      "enabled": false
+    }
+  }
+}

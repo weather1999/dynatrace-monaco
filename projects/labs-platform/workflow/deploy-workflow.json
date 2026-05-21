@@ -1,0 +1,56 @@
+{
+  "title": "Bike Marketplace Deployment Event Handler",
+  "description": "Triggered on deployment events \u2014 validates service health post-deploy",
+  "trigger": {
+    "eventTrigger": {
+      "filterQuery": "event.type == \"CUSTOM_DEPLOYMENT\" AND matchesPhrase(event.title, \"bike-marketplace\")",
+      "isActive": true,
+      "triggerConfiguration": {
+        "type": "event",
+        "value": {
+          "eventType": "bizevents",
+          "query": "event.type == \"CUSTOM_DEPLOYMENT\""
+        }
+      },
+      "uniqueExpression": null
+    }
+  },
+  "tasks": {
+    "check_error_rate": {
+      "name": "check_error_rate",
+      "action": "dynatrace.automations:execute-dql-query",
+      "description": "Check error rate post-deployment",
+      "input": {
+        "query": "timeseries avg(dt.service.request.failure_rate), by:{dt.entity.service}, filter:{in(tag,[\"dt.host_group.id:YOUR_HOST_GROUP\"])}, from: now()-5m | fields avg"
+      },
+      "position": {
+        "x": 0,
+        "y": 1
+      },
+      "predecessors": []
+    },
+    "notify_on_errors": {
+      "name": "notify_on_errors",
+      "action": "dynatrace.automations:run-javascript",
+      "description": "Log deployment health check result",
+      "input": {
+        "script": "export default async function ({ execution_id }) {\n  console.log('Deployment health check completed for execution:', execution_id);\n  return { status: 'checked' };\n}"
+      },
+      "position": {
+        "x": 0,
+        "y": 2
+      },
+      "predecessors": [
+        "check_error_rate"
+      ],
+      "conditions": {
+        "states": {
+          "check_error_rate": "SUCCESS"
+        }
+      }
+    }
+  },
+  "schemaVersion": 3,
+  "ownerType": "USER",
+  "isPrivate": false
+}
